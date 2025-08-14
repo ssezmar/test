@@ -1,0 +1,18 @@
+Написать кастомный хук useFetch с поддержкой:
+флага загрузки
+обработки ошибок
++ чего угодно еще (кеширование, дедублицирование, таймаут, динамические параметры и т.д.)
+
+// Интерфейс продумать самому
+const useFetch = () => {
+ 
+}
+ 
+// Использование
+import useFetch from './useFetch';
+ 
+const Component = () => {
+   const [data, loading, errors] = useFetch(url);
+ 
+   return 'Hello world';
+}

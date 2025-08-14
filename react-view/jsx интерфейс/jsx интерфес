@@ -1,0 +1,50 @@
+Есть какая-то js библиотека, например для отрисовки карт помещений 
+Библиотека имеет следующий интерфейс:
+
+Пример интерфейса библиотеки
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+// Инстанцирование объекта
+const map = new IndoorMap({ element: document.getElementById('map') })
+ 
+// Установка координат
+map.setCenter( 10, 10 )
+ 
+// Создание точки на карте
+const point = map.addPoint( 15, 15 )
+ 
+// Удаление точки на карте
+map.removePoint( point )
+Нам нужно интегрировать эту библиотеку в React приложение, и поддержать JSX интерфейс.
+Например, такой:
+Пример интерфейса в реакте
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+function App(){
+    const [points, setPoints] = useState([])
+    return <>
+        <button onClick={() => setPoints(p => [...p, {position: [0,0]}])}>Добавить точку</button>
+        <button onClick={() => setPoints([])}>Удалить все точки</button>
+            <Map center={[10, 10]}>
+                {points.map(point => <Point position={point.position} />)}
+            </Map>
+    </>
+}
+Опционально, можно заменить условия на рендер canvas типа <Canvas><Rect /></Canvas> ....

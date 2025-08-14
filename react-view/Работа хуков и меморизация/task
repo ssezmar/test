@@ -1,0 +1,30 @@
+Какие проблемы есть у компонента?
+Почему не сработает useEffect?
+const Component = ({ loading }) => {
+  if(loading) {
+    return null;
+  }
+ 
+ 
+  useEffect(() => {
+      // ...
+  });
+  
+  const [isLoading, setLoading] = useState(false);
+  const [data, setData] = useState({});
+  const handleClick = () => {
+    // ...
+  }
+  
+  return <SubComponent onClick={handleClick}>
+    // ...
+  </SubComponent>
+}
+  
+const SubComponent = ({ onClick }) => {
+  const handleClick = useCallback(() => {
+    onClick();
+  }, []);
+  
+  return <div onClick={handleClick} />
+}

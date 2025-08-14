@@ -1,0 +1,49 @@
+Не тратить на задачу больше 10-15 минут
+Объяснение проблемы: 
+Код содержит ошибку. Проблема в том, что когда нажата кнопка, реакту нужно сделать ререндер, чтобы показать компонент с инпутом. 
+В обработчике события фокусировка выполняется в том же тике ивентлупа и поэтому реф пустой и фокусировка не происходит
+Решение содержит 3 варианта:
+Первый вариант - обернуть вызов inputRef.current.focus() в zero setTimeout. Если кандидат пошел этим путем - доп плюс ему за это, если сможет объяснить, почему setTimeout помог 
+import { useRef, useState } from "react";
+ 
+ 
+export default function App() {
+   const [isVisible, setIsVisible] = useState(false);
+   const inputRef = useRef();
+ 
+  const toggleInput = () => {
+    setIsVisible(true);
+    setTimeout(() => inputRef.current.focus(), 0);
+  }
+ 
+return (
+    <div>
+      <button onClick={toggleInput}>Show and focus input</button>
+      { isVisible && <input ref={inputRef} type="text" /> }
+    </div>
+  )
+}
+Второй вариант - использовать useEffect либо useLayoutEffect 
+import { useRef, useState, useEffect } from "react";
+ 
+ 
+export default function App() {
+   const [isVisible, setIsVisible] = useState(false);
+   const inputRef = useRef();
+ 
+  const toggleInput = () => {
+    setIsVisible(true);
+  }
+ 
+ useEffect(() => {
+      if(isVisible){
+      inputRef.current.focus();
+   }
+ }, [isVisible])
+return (
+    <div>
+      <button onClick={toggleInput}>Show and focus input</button>
+      { isVisible && <input ref={inputRef} type="text" /> }
+    </div>
+  )
+}

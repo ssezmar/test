@@ -1,0 +1,33 @@
+Выделить кусок бизнес-логики в отдельный хук
+import React, { useState, useEffect } from 'react';
+ 
+function FriendStatus(props) {
+    const [isOnline, setIsOnline] = useState(null);
+ 
+  
+    function handleStatusChange(status) {
+      setIsOnline(status.isOnline);
+    }
+  
+    useEffect(() => {
+      ChatAPI.subscribeToFriendStatus(props.friend.id, handleStatusChange);
+      return () => {
+        ChatAPI.unsubscribeFromFriendStatus(props.friend.id, handleStatusChange);
+      };
+    });
+  
+    if (isOnline === null) {
+      return 'Загрузка...';
+    }
+    return isOnline ? 'Онлайн' : 'Офлайн';
+}
+  
+// Хотим получить:
+function FriendStatus(props) {
+    const isOnline = useFriendStatus(props.friend.id);
+  
+    if (isOnline === null) {
+      return 'Загрузка...';
+    }
+    return isOnline ? 'Онлайн' : 'Офлайн';
+}

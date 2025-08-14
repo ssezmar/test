@@ -1,0 +1,102 @@
+Базовая реализация.
+Часто забывают очищать данные при очистке инпута
+Редко обрабатывают ошибку catch и выключают loading обычно в then
+
+export default function App() {
+    const [isLoading, setIsLoading] = React.useState(false);
+    const [results, setResults] = React.useState([])
+    const handleChange = (e) => {
+        setIsLoading(true);
+        getPeople(e.target.value)
+            .then(res => setResults(res.results || []))
+            .finally(() => setIsLoading(false));
+    }
+    return (
+        <section>
+            <input type="text" onChange={handleChange} /> {isLoading && "Loading..."}
+            <ul>
+                {results.map(hero => <li key={hero.id} children={hero.name} />)}
+            </ul>
+        </section>
+    )
+}
+Дополнение 1:
+Идея в том, что проще всего дебаунсить обновление search  и завязывать на него useEffect  c запросом. Если кандидат сделал контролируемый инпут, то ему нужен ещё один стейт для search , от которого будет зависеть useEffect .
+Часто пытаются прикрутить без мемоизации, можно подсказать добавив console.log  в debounce для демонстрации того, что создается несколько раз.
+export default function App() {
+  // ....
+  const debouncedSetSearch = useMemo(() => debounce(setSearch, 250), [setSearch])
+  // или
+  const debouncedSetSearch = useCallback(debounce(setSearch, 250), [setSearch])
+  // или
+  const debouncedSetSearch = useRef(debounce(setSearch, 250))
+ 
+  const handleChange = (e) => {
+    debouncedSetSearch(e.target.value) // .current, если useRef
+  }
+  // ....
+}
+Дополнение 2:
+Кастомный хук может выглядеть так. Тут кандидат может как хранить стейт page  в хуке, так и использовать next  для запуска следующего запроса. Вариант с page  проще и наглядней.
+Если кандидат мешкается с реализацией, можно подсказать API хука, что он должен принимать search  и отдавать данные, метод для подгрузки и некоторые метаданные
+Часто забывают очистить стейт после смены поискового search
+const usePeopleQuery = (search) => {
+  const [people, setPeople] = useState([])
+  const [loading, setLoading] = useState(false)
+  const [page, setPage] = useState(1)
+  const [hasNextPage, setHasNextPage] = useState(false)
+ 
+  useEffect(() => {
+    setPeople([])
+    setPage(1)
+    setHasNextPage(false)
+  }, [search])
+ 
+  useEffect(() => {
+    if (search) {
+      setLoading(true)
+      fetchPeople(search, page)
+        .then((data) => {
+          setPeople((people) => [...people, ...data.results])
+          setHasNextPage(Boolean(data.next))
+        })
+        .finally(() => setLoading(false))
+    }
+  }, [search, page])
+ 
+  const fetchMore = () => {
+    setHasNextPage(false)
+    setPage((p) => p + 1)
+  }
+ 
+  return { data: people, loading, fetchMore, hasNextPage }
+}
+export default function App() {
+  // ....
+  const { data, loading, fetchMore, hasNextPage } = usePeopleQuery(search)
+ 
+  return (
+    <>
+      {/* .... */}
+      {hasNextPage && <button onClick={fetchMore}>Load more</button>}
+    </>
+  )
+}
+Дополнение 3:
+Реализация отмены запросы реализовать можно в хуке.
+Если кандидат не знает про AbortController , можно описать ему API и спросить как бы он воспользовался им для отмены запроса им. Некоторые кандидаты начинают мудрить с хранением ссылки на предыдущий запрос в рефе, что не так удобно, как простая отписка в эффекте.
+// ....
+useEffect(() => {
+  if (search) {
+    const controller = new AbortController()
+    fetchPeople(search, page, {
+      signal: controller.signal,
+    })
+    // ....
+    return () => {
+      controller.abort()
+    }
+  }
+}, [search, page])
+// ....
+Собеседования	

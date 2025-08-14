@@ -1,0 +1,25 @@
+Что не так с этим кодом?
+Есть ли вообще возможность реализовать подобную логику?
+import React from "react";
+ 
+const href = "https://developer.mozilla.org/ru/docs/Web/API/MouseEvent";
+const apiRequest = () =>
+  new Promise((resolve) => {
+    setTimeout(() => resolve(false), 500);
+  });
+ 
+const App = () => {
+  const handleClick = async (event) => {
+    const isRouteAvailable = await apiRequest();
+    if (!isRouteAvailable) {
+      event.preventDefault();
+    }
+  };
+  return (
+    <a href={href} onClick={handleClick}>
+      Перейти на новую страницу, если она доступна
+    </a>
+  );
+};
+ 
+export default App;

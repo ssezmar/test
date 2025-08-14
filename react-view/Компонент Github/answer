@@ -1,0 +1,73 @@
+const Github = (props) => {
+  const [data, setData] = React.useState(null);
+   
+  React.useEffect(() => {
+    const controller = new AbortController();
+    const { signal } = controller;
+     
+    fetch(`${userEndpoint}/${props.username}`, { signal })
+      .then(response => response.json())
+      .then(setData);
+       
+    return () => {
+      controller.abort();
+    }
+  }, [props.username])
+   
+  return props.children(data);
+};
+Про debounce, важный момент - правильная инициализация, кандидаты часто делают ошибки на этом моменте.
+Обычно даю пустышку debounce для проверки.
+
+const debounce = (cb, ms) => {
+  console.log('init'); // должен сработать только один раз
+  return cb;
+};
+ 
+const App = () => {
+  const [value, setValue] = React.useState('');
+ 
+  // правильно
+  const debouncedSetValue = useMemo(() => debounce(setValue, 250), []);
+ 
+  // не правильно
+  const debouncedSetValue = debounce(setValue, 250); 
+  const debouncedSetValue = useCallback(() => debounce(setValue, 250), []);
+ 
+  ...
+};
+Также, важен момент оптимизации, input должен получать обновление при вводе мгновенно.
+Это можно сделать либо разделением стейта:
+const App = () => {
+  const [value, setValue] = React.useState('');
+  const [username, setUsername] = React.useState('');
+ 
+  const debouncedSetUsername = useMemo(() => debounce(setUsername, 250), []);
+ 
+  const handleChange = (e) => {
+    const value = event.target.value;
+  
+    setValue(value); 
+    debouncedSetUsername(value);
+  }
+ 
+  return (
+    <>
+      <input value={value} onChange={handleChange} />
+      <Github username={username} />
+    </>
+  )
+};
+Либо использовать uncontroller input:
+const App = () => {
+  const [value, setValue] = React.useState('defunkt');
+ 
+  const debouncedSetValue = useMemo(() => debounce(setValue, 250), []);
+ 
+  return (
+    <>
+      <input defaultValue={value} onChange={handleChange} />
+      <Github username={value} />
+    </>
+  )
+};

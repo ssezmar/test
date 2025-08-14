@@ -1,0 +1,66 @@
+Дополнения к задаче можно просто добавлять в список требований.
+/*
+https://rickandmortyapi.com/documentation/#filter-characters
+ 
+GET https://rickandmortyapi.com/api/character?name=rick
+{
+  info: {
+    count: number,
+    pages: number,
+    next: string | null // url
+  },                          
+  results: Array({ name: string, id: number })
+}
+ 
+Создать приложение, с помощью которого можно искать по списку героев.
+ 
+Требования:
+ * Одно поле для ввода поискового запроса, запрашивать данные по вводу текста
+ * После получения ответа вывести список полученных сущностей (только name)
+ * Индикация состояния загрузки
+*/
+ 
+import React from 'react' 
+ 
+function getPeople(name, page = 1, options = {}) {
+    return fetch(
+        `https://rickandmortyapi.com/api/character?name=${name}&page=${page}`,
+        options
+    )
+        .then((res) => res.json())
+}
+ 
+export default function App() {
+  return 'Hello there!'
+}
+Дополнение 1:
+Важно забросить сразу debounce, наша цель проверить знания React на этом этапе, а не увидеть как кандидат программирует.
+/*
+ * Нужно запрашивать данные только когда юзер перестаёт печатать
+*/
+ 
+const debounce = (callback, delay) => {
+  let timeoutId
+  return (...args) => {
+    clearTimeout(timeoutId)
+    timeoutId = setTimeout(() => {
+      timeoutId = null
+      callback(...args)
+    }, delay)
+  }
+}
+Дополнение 2:
+Сначала можно дать кандидату самому спроектировать API этого хука, если сходу не получается у кандидата или остаётся мало времени, можно забросить болванку хука. Для запроса большого списка можно просто в инпут ввести 'a'.
+/*
+ * Вынести запрос в кастомный хук с добавлением пагинации
+ * Реализовать кнопку для подгрузки данных
+*/
+ 
+const usePeopleQuery = (search) => {
+  //
+  return { data, isLoading, error, fetchMore, hasNextPage }
+}
+Дополнение 3:
+/*
+ * Гарантировать получение соответствующих запросу данных при долгом ответе сервера
+*/

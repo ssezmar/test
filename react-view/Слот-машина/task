@@ -1,0 +1,72 @@
+Реализовать простую имплементацию слот-машины ("однорукий бандит"):
+Реализуйте три барабана (с цифрами от 0 до 9, которые меняются по-очереди 0,1,2....9,0,1,2...)
+На каждый onRoll на барарабане выпадает следующее значение
+Если все три цифры совпали после остановки - говорим, что победил
+Дизаблим кнопку на время вращения
+Физическая модель колеса уже реализована в методе runSpinner, но она ничего не знает про цифры.
+Совет: начните реализацию с первого барабана, потом добавьте остальные по аналогии 
+
+Пример, что хотим получить https://gifyu.com/image/SY0Bf
+
+
+import React from "react";
+  
+function randomInt(min = 0, max = 9) {
+  return Math.floor(Math.random() * (max - min + 1) + min);
+}
+  
+/**
+  Функция имитирует вращение барабана с постепенной остановкой
+  - используй onRoll для анимации вращения (смена текущего значения на барабане)
+  - и onStop для оповещения, когда барабан закончил крутиться
+   пример
+   runSpinner (
+     () => setValue(v => ++v % 10),
+     () => console.log('finished')
+   )
+  ..
+*/
+function runSpinner( onRoll, onStop) {
+  const velocityPerRound = 200;
+  const initialSpinTime = 50;
+ 
+  const initialVelocity = randomInt(3000, 5000);
+  let remainVelocity = initialVelocity;
+ 
+  const round = () => {
+    const nextRoundSpinTime = (initialVelocity - remainVelocity) / 10;
+    remainVelocity -= velocityPerRound;
+    if (remainVelocity < 0) {
+      onStop();
+      return;
+    }
+    onRoll();
+    setTimeout(round, nextRoundSpinTime);
+  };
+ 
+  setTimeout(round, initialSpinTime);
+};
+  
+  
+///--  ниже идет твой код: --////
+  
+function Roller() {}
+  
+function App() {
+  return (     
+    <div style={{ fontFamily: "sans-serif" }}>
+      <div style={{ fontSize: "64px" }}>
+        <Roller />
+        <Roller />
+        <Roller />
+      </div>
+  
+      <button style={{margin:'5px 30px'}}>
+        spin!
+      </button>
+        
+    </div> 
+);
+}
+  
+export default App;
